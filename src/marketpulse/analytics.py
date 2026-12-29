@@ -15,9 +15,7 @@ def align_series(instrument_prices, benchmark_prices):
     instrument_by_date = index_by_date(instrument_prices)
     benchmark_by_date = index_by_date(benchmark_prices)
 
-    common_dates = sorted(
-        set(instrument_by_date) & set(benchmark_by_date)
-    )
+    common_dates = sorted(set(instrument_by_date) & set(benchmark_by_date))
 
     aligned_instrument = []
     aligned_benchmark = []
@@ -44,6 +42,7 @@ def calculate_period_return(prices):
 
     return period_return
 
+
 def calculate_base_100(prices):
 
     if not prices:
@@ -57,18 +56,14 @@ def calculate_base_100(prices):
     base_100 = []
 
     for price in prices:
-
         current_close = float(price["close"])
 
         value = (current_close / first_close) * 100.0
 
-        base_100.append({
-            "date": price["date"],
-            "ticker": price["ticker"],
-            "value": value
-        })
+        base_100.append({"date": price["date"], "ticker": price["ticker"], "value": value})
 
     return base_100
+
 
 def calculate_relative_performance(instrument_return, benchmark_return):
 

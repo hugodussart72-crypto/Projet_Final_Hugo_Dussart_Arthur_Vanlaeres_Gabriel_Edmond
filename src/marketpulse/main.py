@@ -31,9 +31,7 @@ def build_market_snapshot():
     instrument = instruments["instrument"]
     benchmark = instruments["benchmark"]
 
-    prices = bloomberg_provider.load_bloomberg_prices(
-        instrument["ticker"], benchmark["ticker"]
-    )
+    prices = bloomberg_provider.load_bloomberg_prices(instrument["ticker"], benchmark["ticker"])
     instrument_prices = prices[instrument["ticker"]]
     benchmark_prices = prices[benchmark["ticker"]]
     aligned_instrument, aligned_benchmark = analytics.align_series(
@@ -90,10 +88,7 @@ def print_market_snapshot(snapshot):
         ticker = snapshot[role]["ticker"]
         period_return = snapshot[f"{role}_return"]
         print(f"{ticker} period return : {period_return:+.2f}%")
-    print(
-        f"Relative performance : {snapshot['relative_performance']:+.2f} "
-        "percentage points"
-    )
+    print(f"Relative performance : {snapshot['relative_performance']:+.2f} percentage points")
 
     print()
     print("Base 100")

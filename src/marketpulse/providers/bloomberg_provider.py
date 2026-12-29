@@ -3,12 +3,10 @@
 import json
 from pathlib import Path
 
-
 ACCESS_MODE = "APPROVED_SAMPLE"
 PROVIDER_LABEL = f"Bloomberg stage - {ACCESS_MODE}"
 SAMPLE_PATH = (
-    Path(__file__).resolve().parents[3]
-    / "data" / "sample" / "bloomberg_reference_sample.json"
+    Path(__file__).resolve().parents[3] / "data" / "sample" / "bloomberg_reference_sample.json"
 )
 BLOOMBERG_IDENTIFIERS = {
     "AAPL": "AAPL US Equity",
@@ -54,19 +52,14 @@ def _get_sample_prices(canonical_ticker, sample):
                 raise ValueError(f"Unexpected canonical ticker for {identifier}.")
             if not series["observations"]:
                 raise ValueError(f"No sample observations for {identifier}.")
-            return normalize_bloomberg_history(
-                series["observations"], canonical_ticker
-            )
+            return normalize_bloomberg_history(series["observations"], canonical_ticker)
     raise ValueError(f"No sample series for {identifier}.")
 
 
 def load_bloomberg_prices(*canonical_tickers):
     """Load the approved sample once and return rows by canonical ticker."""
     sample = load_bloomberg_reference_sample()
-    return {
-        ticker: _get_sample_prices(ticker, sample)
-        for ticker in canonical_tickers
-    }
+    return {ticker: _get_sample_prices(ticker, sample) for ticker in canonical_tickers}
 
 
 def fetch_bloomberg_prices(canonical_ticker):
