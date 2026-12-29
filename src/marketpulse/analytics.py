@@ -1,7 +1,5 @@
 """MarketPulse analytics: pure functions for comparison (TD07)."""
 
-import os
-
 
 def index_by_date(prices):
     result = {}
