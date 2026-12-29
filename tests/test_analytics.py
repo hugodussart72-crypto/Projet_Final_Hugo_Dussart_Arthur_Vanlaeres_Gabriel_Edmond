@@ -2,9 +2,12 @@ import pytest
 
 from marketpulse.analytics import (
     align_series,
+    calculate_annual_volatility,
     calculate_base_100,
+    calculate_daily_returns,
     calculate_period_return,
     calculate_relative_performance,
+    calculate_sharpe_ratio,
 )
 
 
@@ -51,3 +54,39 @@ def test_align_series_without_common_date_is_empty(prices):
 def test_invalid_prices_raise_value_error(function, invalid_prices, message):
     with pytest.raises(ValueError, match=message):
         function(invalid_prices)
+
+
+def test_calculate_daily_returns_known_values(prices):
+    assert calculate_daily_returns(prices) == pytest.approx([5.0, -10.0])
+
+
+def test_calculate_annual_volatility_known_value():
+    prices = [{"close": close} for close in [100, 110, 99]]
+    # Daily returns: +10%, -10%. Sample variance: 200. Annual variance: 50400.
+    assert calculate_annual_volatility(prices) == pytest.approx(224.4994432)
+
+
+def test_calculate_sharpe_ratio_known_value(prices):
+    # Daily mean: -2.5%; sample variance: 112.5; annual volatility: sqrt(28350).
+    assert calculate_sharpe_ratio(prices) == pytest.approx(-630 / (28350**0.5))
+    assert calculate_sharpe_ratio(prices, risk_free_rate=3) == pytest.approx(-633 / (28350**0.5))
+
+
+@pytest.mark.parametrize("number_of_prices", [0, 1, 2])
+def test_risk_metrics_with_too_few_prices(prices, number_of_prices):
+    short_prices = prices[:number_of_prices]
+    assert len(calculate_daily_returns(short_prices)) == max(0, number_of_prices - 1)
+    assert calculate_annual_volatility(short_prices) is None
+    assert calculate_sharpe_ratio(short_prices) is None
+
+
+@pytest.mark.parametrize("closes", [[100, 100, 100], [100, 110, 121]])
+def test_zero_volatility_has_no_sharpe(closes):
+    prices = [{"close": close} for close in closes]
+    assert calculate_annual_volatility(prices) == 0.0
+    assert calculate_sharpe_ratio(prices) is None
+
+
+def test_daily_returns_reject_zero_previous_close():
+    with pytest.raises(ValueError, match="cannot be zero"):
+        calculate_daily_returns([{"close": 0}, {"close": 100}])
