@@ -17,6 +17,8 @@ def build_market_snapshot(period="1y"):
         asset["prices"] = prices[asset["ticker"]]
         asset["performance"] = analytics.calculate_period_return(asset["prices"])
         asset["base_100"] = analytics.calculate_base_100(asset["prices"])
+        asset["volatility"] = analytics.calculate_annual_volatility(asset["prices"])
+        asset["sharpe"] = analytics.calculate_sharpe_ratio(asset["prices"])
 
     benchmark_performance = assets[-1]["performance"]
     for asset in assets:
@@ -44,11 +46,19 @@ def print_market_snapshot(snapshot):
     print(f"Source : {source}")
     print(f"Period : {snapshot['first_date']} to {snapshot['last_date']}")
     print()
-    print(f"{'Asset':<8}{'Last close':>14}{'Performance':>14}{'vs benchmark':>16}")
+    print(
+        f"{'Asset':<8}{'Last close':>14}{'Performance':>14}{'vs benchmark':>16}"
+        f"{'Volatility':>14}{'Sharpe':>10}"
+    )
     for asset in snapshot["assets"]:
+        volatility = asset["volatility"]
+        sharpe = asset["sharpe"]
+        volatility_text = "N/A" if volatility is None else f"{volatility:.2f}%"
+        sharpe_text = "N/A" if sharpe is None else f"{sharpe:.2f}"
         print(
             f"{asset['ticker']:<8}{asset['prices'][-1]['close']:>14,.2f}"
             f"{asset['performance']:>+13.2f}%{asset['relative_performance']:>+13.2f} pp"
+            f"{volatility_text:>14}{sharpe_text:>10}"
         )
 
 
