@@ -11,7 +11,6 @@ import math
 
 import yfinance as yf
 
-
 PROVIDER_LABEL = "Yahoo Finance (remote)"
 
 # MarketPulse canonical ticker -> Yahoo Finance symbol
@@ -50,15 +49,17 @@ def fetch_yahoo_prices(symbol, canonical_ticker, period="1mo", interval="1d"):
 
     rows = []
     for timestamp, row in history.iterrows():
-        rows.append({
-            "date": timestamp.strftime("%Y-%m-%d"),
-            "ticker": canonical_ticker,
-            "open": float(row["Open"]),
-            "high": float(row["High"]),
-            "low": float(row["Low"]),
-            "close": float(row["Close"]),
-            "volume": to_volume(row["Volume"]),
-        })
+        rows.append(
+            {
+                "date": timestamp.strftime("%Y-%m-%d"),
+                "ticker": canonical_ticker,
+                "open": float(row["Open"]),
+                "high": float(row["High"]),
+                "low": float(row["Low"]),
+                "close": float(row["Close"]),
+                "volume": to_volume(row["Volume"]),
+            }
+        )
 
     return rows
 
