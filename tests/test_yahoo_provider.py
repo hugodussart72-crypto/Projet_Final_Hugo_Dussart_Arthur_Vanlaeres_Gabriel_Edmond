@@ -62,3 +62,14 @@ def test_fetch_yahoo_prices_without_data_raises_value_error(fake_history):
     fake_history(pd.DataFrame())
     with pytest.raises(ValueError, match="No Yahoo Finance data"):
         yahoo_provider.fetch_yahoo_prices("AAPL", "AAPL")
+
+
+def test_fetch_yahoo_prices_skips_a_session_without_close(fake_history):
+    fake_history(
+        pd.DataFrame(
+            {"Open": [1, 2], "High": [1, 2], "Low": [1, 2], "Close": [1, None], "Volume": [1, 2]},
+            index=pd.to_datetime(["2026-09-01", "2026-09-02"]),
+        )
+    )
+    rows = yahoo_provider.fetch_yahoo_prices("AAPL", "AAPL")
+    assert [row["date"] for row in rows] == ["2026-09-01"]

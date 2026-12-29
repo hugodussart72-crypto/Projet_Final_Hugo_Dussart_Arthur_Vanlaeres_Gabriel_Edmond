@@ -1,6 +1,6 @@
 # MarketPulse
 
-MarketPulse compare un instrument financier à son indice de référence sur la même période : rendement, performance relative et évolution en base 100. Par défaut : Apple (AAPL) face au S&P 500, sur un mois de données quotidiennes.
+MarketPulse compare deux instruments financiers à un indice de référence sur la même période : performance, performance relative et évolution en base 100. Par défaut : Microsoft (MSFT) et NVIDIA (NVDA) face au NASDAQ Composite, sur un an de données quotidiennes.
 
 Projet du module Python, Git, Linux (ESILV A4).
 
@@ -15,23 +15,25 @@ pip install -r requirements.txt
 ## Utilisation
 
 ```bash
-# Comparaison à partir de l'échantillon local (données pédagogiques)
-python src/marketpulse/main.py
-
-# Données Yahoo Finance (connexion internet nécessaire)
-python src/marketpulse/providers/yahoo_provider.py
+python -m marketpulse.main
 ```
+
+Les cours viennent de Yahoo Finance (clôtures hors dividendes). Chaque téléchargement réussi est enregistré dans `data/raw/`. Si Yahoo ne répond pas, cette copie est utilisée et l'affichage le signale.
+
+Pour comparer d'autres instruments, modifier `data/instruments.json`, puis ajouter leur symbole Yahoo dans `providers/yahoo_provider.py`.
 
 ## Structure
 
 ```text
-data/sample/                  données d'exemple
+data/instruments.json         instruments et indice comparés
 src/marketpulse/
-├── main.py                   assemble les données et affiche la comparaison
-├── analytics.py              rendement, base 100, performance relative
+├── main.py                   assemble les résultats et les affiche
+├── market_data.py            charge et aligne les cours, copie de secours
+├── analytics.py              performance, base 100, performance relative
 └── providers/
-    ├── bloomberg_provider.py échantillon Bloomberg fourni par le cours
-    └── yahoo_provider.py     données Yahoo Finance
+    ├── yahoo_provider.py     données Yahoo Finance
+    └── bloomberg_provider.py échantillon Bloomberg des TD (optionnel)
+tests/                        tests unitaires
 ```
 
 ## Origine du code
