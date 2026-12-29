@@ -1,0 +1,7 @@
+{
+  "instruments": [
+    { "ticker": "MSFT", "name": "Microsoft", "currency": "USD" },
+    { "ticker": "NVDA", "name": "NVIDIA", "currency": "USD" }
+  ],
+  "benchmark": { "ticker": "NASDAQ", "name": "NASDAQ Composite", "currency": "USD" }
+}

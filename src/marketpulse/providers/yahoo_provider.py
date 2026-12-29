@@ -16,6 +16,9 @@ PROVIDER_LABEL = "Yahoo Finance (remote)"
 # MarketPulse canonical ticker -> Yahoo Finance symbol
 YAHOO_SYMBOL_MAPPING = {
     "AAPL": "AAPL",
+    "MSFT": "MSFT",
+    "NVDA": "NVDA",
+    "NASDAQ": "^IXIC",
     "SP500": "^GSPC",
 }
 
@@ -40,6 +43,10 @@ def fetch_yahoo_prices(symbol, canonical_ticker, period="1mo", interval="1d"):
         interval=interval,
         auto_adjust=False,
     )
+
+    # Yahoo may return an unfinished session without a closing price.
+    if not history.empty:
+        history = history.dropna(subset=["Close"])
 
     if history.empty:
         raise ValueError(
@@ -68,37 +75,3 @@ def fetch_canonical_prices(canonical_ticker, period="1mo", interval="1d"):
     """Fetch one MarketPulse ticker from Yahoo using the symbol mapping."""
     symbol = get_yahoo_symbol(canonical_ticker)
     return fetch_yahoo_prices(symbol, canonical_ticker, period, interval)
-
-
-def print_remote_summary(title, canonical_ticker, prices):
-    print(title)
-    print(f"{canonical_ticker} (Yahoo symbol: {get_yahoo_symbol(canonical_ticker)})")
-    print(f"Observations : {len(prices)}")
-    print(f"First date   : {prices[0]['date']}")
-    print(f"Last date    : {prices[-1]['date']}")
-    print(f"First close  : {prices[0]['close']:.2f}")
-    print(f"Last close   : {prices[-1]['close']:.2f}")
-
-
-def main():
-    period = "1mo"
-    interval = "1d"
-
-    instrument_prices = fetch_canonical_prices("AAPL", period, interval)
-    benchmark_prices = fetch_canonical_prices("SP500", period, interval)
-
-    print("=== MarketPulse - Yahoo Finance stage ===")
-    print(f"Data source: {PROVIDER_LABEL}")
-    print("Lookback   : 1 month")
-    print("Interval   : Daily")
-    print()
-    print_remote_summary("Instrument", "AAPL", instrument_prices)
-    print()
-    print_remote_summary("Benchmark", "SP500", benchmark_prices)
-    print()
-    print("Canonical row sample:")
-    print(instrument_prices[0])
-
-
-if __name__ == "__main__":
-    main()

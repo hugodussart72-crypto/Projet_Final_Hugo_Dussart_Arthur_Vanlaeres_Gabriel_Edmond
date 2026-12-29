@@ -1,3 +1,4 @@
+-e .
 yfinance
 pytest
 ruff
