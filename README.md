@@ -46,11 +46,14 @@ Exemple de résultat, le 29 décembre 2026 en cours de séance :
 Source : Yahoo Finance (remote)
 Period : 2025-12-29 to 2026-12-29
 
-Asset       Last close   Performance    vs benchmark
-MSFT            461.61        -5.23%       -11.84 pp
-NVDA            141.15       -25.01%       -31.61 pp
-NASDAQ       25,024.22        +6.60%        +0.00 pp
+Asset       Last close   Performance    vs benchmark    Volatility    Sharpe
+MSFT            459.54        -5.66%       -12.02 pp        35.29%      0.01
+NVDA            140.48       -25.36%       -31.73 pp        55.02%     -0.27
+NASDAQ       24,967.57        +6.36%        +0.00 pp        22.23%      0.39
 ```
+
+Les valeurs sont calculées à partir des cours téléchargés. Un indicateur de risque non défini
+est affiché sous la forme `N/A`.
 
 `pp` signifie points de pourcentage : l'écart entre la performance de l'action et celle de l'indice.
 
@@ -61,6 +64,24 @@ NASDAQ       25,024.22        +6.60%        +0.00 pp
 | Performance | (dernier cours / premier cours − 1) × 100 |
 | Performance relative | performance de l'actif − performance de l'indice |
 | Base 100 | cours / premier cours × 100, pour comparer des actifs de prix différents |
+| Rendement quotidien | (cours du jour / cours de la veille − 1) × 100 |
+| Volatilité annualisée | écart-type empirique des rendements quotidiens (n − 1) × √252, en % |
+| Ratio de Sharpe annualisé | (rendement quotidien moyen × 252 − taux sans risque annuel) / volatilité annualisée |
+
+On suppose 252 séances de bourse par an. Comme dans le cours, le Sharpe utilise le
+rendement quotidien moyen annualisé (arithmétique), et non la performance cumulée
+affichée dans le tableau. Le taux sans risque est fixé à 0 % par défaut, pour comparer
+les trois actifs sur la même base. Il est paramétrable en pourcentage annuel
+(par exemple, `risk_free_rate=3` pour 3 %).
+
+Les indicateurs utilisent les rendements calculés sur la période sélectionnée. Il faut
+au moins trois cours pour calculer la volatilité (deux rendements). Si la série est
+trop courte, les deux indicateurs valent `None` dans le snapshot ; si la volatilité
+est nulle, elle vaut 0 et le Sharpe vaut `None`. Le terminal affiche `N/A`
+pour ces valeurs non définies.
+
+Exemple : les cours 100, 110 et 99 donnent +10 % puis −10 %, soit une volatilité
+annualisée de √(200 × 252) ≈ 224,50 % et un Sharpe de 0 avec un taux sans risque nul.
 
 Les cours sont ceux de clôture, hors dividendes. Seules les dates communes aux trois actifs sont gardées.
 

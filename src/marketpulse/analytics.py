@@ -1,4 +1,9 @@
-"""MarketPulse analytics: pure functions for comparison (TD07)."""
+"""MarketPulse analytics: pure functions for comparison and risk."""
+
+from math import isclose, sqrt
+from statistics import mean, stdev
+
+TRADING_DAYS = 252
 
 
 def index_by_date(prices):
@@ -70,3 +75,44 @@ def calculate_relative_performance(instrument_return, benchmark_return):
     relative_performance = instrument_return - benchmark_return
 
     return relative_performance
+
+
+def calculate_daily_returns(prices):
+    """Return simple daily returns in percent from chronologically sorted closing prices."""
+    returns = []
+
+    for previous, current in zip(prices, prices[1:], strict=False):
+        previous_close = float(previous["close"])
+        current_close = float(current["close"])
+
+        if previous_close == 0:
+            raise ValueError("Previous close cannot be zero")
+
+        returns.append((current_close - previous_close) / previous_close * 100.0)
+
+    return returns
+
+
+def calculate_annual_volatility(prices):
+    """Return annualised sample volatility (%) or None for fewer than two returns."""
+    returns = calculate_daily_returns(prices)
+
+    if len(returns) < 2:
+        return None
+
+    volatility = stdev(returns) * sqrt(TRADING_DAYS)
+    return 0.0 if isclose(volatility, 0.0, abs_tol=1e-12) else volatility
+
+
+def calculate_sharpe_ratio(prices, risk_free_rate=0):
+    """Return annualised arithmetic excess return / volatility, or None if undefined.
+
+    risk_free_rate is an annual percentage (3 means 3%).
+    """
+    volatility = calculate_annual_volatility(prices)
+
+    if volatility is None or volatility == 0:
+        return None
+
+    annual_return = mean(calculate_daily_returns(prices)) * TRADING_DAYS
+    return (annual_return - risk_free_rate) / volatility
