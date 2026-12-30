@@ -70,6 +70,8 @@ Puis ouvrir http://127.0.0.1:8050 dans le navigateur.
 - Si Yahoo Finance ne répond pas et que la copie enregistrée est utilisée, un message rouge le signale.
 - Le dashboard ne calcule rien lui-même : tout vient de `build_market_snapshot()` dans `main.py`.
 
+![Dashboard MarketPulse](docs/dashboard.png)
+
 ## Indicateurs
 
 | Indicateur | Calcul |
