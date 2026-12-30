@@ -57,6 +57,21 @@ est affiché sous la forme `N/A`.
 
 `pp` signifie points de pourcentage : l'écart entre la performance de l'action et celle de l'indice.
 
+## Dashboard
+
+```bash
+python -m marketpulse.dashboard
+```
+
+Puis ouvrir http://127.0.0.1:8050 dans le navigateur.
+
+- Le graphique montre les trois séries en base 100. Le menu permet de choisir la période affichée : 1 mois, 3 mois, 6 mois ou 1 an.
+- Les cartes (performance, écart à l'indice, volatilité, Sharpe) sont toujours calculées sur un an.
+- Si Yahoo Finance ne répond pas et que la copie enregistrée est utilisée, un message rouge le signale.
+- Le dashboard ne calcule rien lui-même : tout vient de `build_market_snapshot()` dans `main.py`.
+
+![Dashboard MarketPulse](docs/dashboard.png)
+
 ## Indicateurs
 
 | Indicateur | Calcul |
@@ -97,6 +112,7 @@ Pour comparer d'autres actifs, modifier `data/instruments.json`, puis ajouter le
 data/instruments.json         actions et indice comparés
 src/marketpulse/
 ├── main.py                   assemble les résultats et les affiche
+├── dashboard.py              dashboard Dash
 ├── market_data.py            charge et aligne les cours, copie de secours
 ├── analytics.py              calcul des indicateurs
 └── providers/
@@ -134,7 +150,7 @@ Le début des messages de commit détermine la version :
 | Membre | Partie |
 |---|---|
 | Hugo Dussart | intégration continue, données, assemblage |
-| Gabriel Edmond | analyse du risque |
-| Arthur Vanlaeres | dashboard |
+| Gabriel Edmond | dashboard |
+| Arthur Vanlaeres | analyse du risque |
 
 Chaque partie suit le même chemin : une issue, une branche, une pull request relue, puis un merge dans `main`.
